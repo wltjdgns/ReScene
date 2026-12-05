@@ -48,7 +48,7 @@ if __name__ == "__main__":
     v = load_view(scene, i, split); fg = ~np.isnan(v["depth"]); white = lambda x: np.where(fg[..., None], x, 1.0)
     d = v["depth"]; lo, hi = np.nanpercentile(d, [1, 99]); z = np.nan_to_num(1 - (d - lo) / (hi - lo)).clip(0, 1)
     tiles = [white(np.clip(v["image"], 0, 1) ** (1 / 2.2 if split == "train" else 1)), white(v["normal"] * 0.5 + 0.5),
-             white(cv2.applyColorMap((z * 255).astype(np.uint8), cv2.COLORMAP_TURBO)[..., ::-1] / 255.0)]
+             white(np.repeat((0.85 - 0.75 * z)[..., None], 3, -1))]  # depth: near dark, far light
     if split == "test":
         m = white(np.where(v["refl"][..., None], [0.0, 0.51, 0.78], 0.85)); m = np.ascontiguousarray((m * 255).astype(np.uint8))
         if os.path.exists(f"{scene}/gt_planes.npy"):

@@ -14,7 +14,7 @@ Modelled and path-traced with Blender 4.2 LTS (Cycles), 800 x 800 pixels, 256 sa
 
 ![Ground truth of one test view in five complex scenes](gt_overview.jpg)
 
-One test view of five complex scenes, from left to right: the rendered image under the training illumination, albedo, roughness, world-space normal (shown as (n + 1) / 2), camera z-depth (near red, far blue), the image-forming reflector mask (blue), the plane-group id (one colour per annotated planar surface; basic scenes have no plane id) and the same view relit under two further environment maps. `lockers` has planar surfaces but no reflector, so its reflector mask is empty.
+One test view of five complex scenes, from left to right: the rendered image under the training illumination, albedo, roughness, world-space normal (shown as (n + 1) / 2), camera z-depth (grey scale, near dark, far light), the image-forming reflector mask (blue), the plane-group id (one colour per annotated planar surface; basic scenes have no plane id) and the same view relit under two further environment maps. `lockers` has planar surfaces but no reflector, so its reflector mask is empty.
 
 ## Download
 
