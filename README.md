@@ -22,6 +22,7 @@ Hugging Face Datasets: <https://huggingface.co/datasets/jikeho/ReScene>. One arc
 
     tar xf ReScene_<scene>.tar             # -> <scene>/
     tar xf ReScene_envmaps_21-26.tar       # -> envmaps/envmap21.exr ... envmap26.exr
+    tar xf ReScene_points3d.tar            # -> <scene>/points3d.ply for all 49 scenes (optional, see below)
 
 ## Scenes
 
@@ -109,7 +110,7 @@ The layout follows Synthetic4Relight.
       test_rli/envmap<E>_NNN.png   the 50 test views under environment map E = 6, 12, 21, 22, 23, 24, 25, 26 (sRGB, straight alpha)
       gt_planes.npy           rectangles of the image-forming reflectors (basic: not in glassbowl; complex: shape (0, 3, 3) in scenes without one)
       planes.json             all annotated planar surfaces with their materials (complex only)
-      points3d.ply            100,000 random points (10 of the basic scenes; an initial point cloud, not ground truth; 3DGS loaders create one when it is missing)
+      points3d.ply            initial point cloud (in ReScene_points3d.tar, see below)
 
 * **Cameras**: `transforms_*.json` in the NeRF / Blender convention: `camera_angle_x` (horizontal field of view in radians) and, per frame, `file_path` and the 4 x 4 camera-to-world `transform_matrix` (camera looks along -z, y up).
 * **`gt_planes.npy`**: float32 array of shape (K, 3, 3). Each rectangle is (centre, half-edge u, half-edge v) in world coordinates; u x v is the outward normal. Intended for evaluation and upper-bound experiments, not as a training input.
@@ -117,6 +118,7 @@ The layout follows Synthetic4Relight.
 * **Normal and depth**: OpenEXR, float32, channels R, G, B. Normal: world-space shading normal (x, y, z in R, G, B), 0 in the background. Depth: distance along the camera axis (not along the ray), the same value in R, G and B, 1e10 in the background. Both refer to the first surface hit, so glass panes and water surfaces are included, and are rendered with one sample at the pixel centre (no anti-aliasing): edge pixels belong to one surface and are not blends.
 * **`planes.json`** (complex): per planar surface `name`, `material`, `type` (conductor, dielectric, coated or transmissive dielectric), `metallic`, `f0`, `roughness` ([min, max] or "texture"), `coat`, `transmission`, `ior`, `base_color` ([r, g, b] or "texture"), `image_forming`, `group`, `face` and `rect` (centre, half-edge u, half-edge v as in `gt_planes.npy`). Only the designed planar surfaces are annotated; the Poly Haven props around them are not. `tags` lists scene properties (`interreflection`).
 * **`test/NNN_plane.png`** (complex): 8-bit plane-group id, the `group` of `planes.json` (0 = none), without anti-aliasing. The id covers the whole object that carries an annotated surface, while `rect` covers only the annotated face(s): for a slab the id also covers its thin sides, and for a cabinet, a bin or a plinth it covers the whole body.
+* **`points3d.ply`** (`ReScene_points3d.tar`): points back-projected from the depth maps of the training views, with sRGB colour and normal, thinned to one point per 16 mm cell (35,000–92,000 points per scene); binary PLY with the fields x, y, z, nx, ny, nz, red, green, blue read by 3D Gaussian Splatting. Points on glass and water lie on that surface and carry the colour seen through it. It is an optional initialisation built from ground-truth depth: for comparisons with methods that start from random points, delete it (3DGS loaders then create 100,000 random points in [-1.3, 1.3]^3, which hold every scene). It replaces the random `points3d.ply` that ten basic scene archives contain.
 
 ## Environment maps
 
